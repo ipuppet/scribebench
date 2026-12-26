@@ -88,7 +88,7 @@ class CompetitionHub:
         self,
         redis_client,
         *,
-        key_prefix: str = "entry-arena",
+        key_prefix: str = "scribebench",
         max_per_user: int = 4,
         max_total: int = 32,
         lease_seconds: int = 30,

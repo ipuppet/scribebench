@@ -1,6 +1,6 @@
 #!/bin/sh
 # The official postgres image initialises the cluster from POSTGRES_USER /
-# POSTGRES_PASSWORD / POSTGRES_DB.  Entry Arena keeps a single DATABASE_URL as
+# POSTGRES_PASSWORD / POSTGRES_DB.  ScribeBench keeps a single DATABASE_URL as
 # the source of truth, so derive those variables from it before handing off to
 # the image's own entrypoint.
 set -eu

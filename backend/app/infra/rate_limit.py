@@ -70,7 +70,7 @@ def _unavailable(exc: Exception) -> ApiError:
 class SlidingWindowLimiter:
     """Sliding-window limiter stored in Redis sorted sets."""
 
-    def __init__(self, redis_client, *, key_prefix: str = "entry-arena:rl") -> None:
+    def __init__(self, redis_client, *, key_prefix: str = "scribebench:rl") -> None:
         self._redis = redis_client
         self._prefix = f"{str(key_prefix).rstrip(':')}:"
         self._reserve = redis_client.register_script(_RESERVE_LUA)

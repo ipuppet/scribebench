@@ -1,7 +1,7 @@
 [project]
-name = "entry-arena-backend"
+name = "scribebench-backend"
 version = "0.1.0"
-description = "Entry Arena API server (Flask + WebSocket + PostgreSQL)"
+description = "ScribeBench API server (Flask + WebSocket + PostgreSQL)"
 requires-python = ">=3.11"
 dependencies = [
     "flask>=3.1,<4",

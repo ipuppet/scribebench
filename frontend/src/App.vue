@@ -20,7 +20,7 @@ async function handleLogout() {
   <div class="app-shell">
     <header v-if="showChrome" class="topbar">
       <div class="topbar-inner">
-        <RouterLink class="brand" to="/">⌨️ 录入竞技场</RouterLink>
+        <RouterLink class="brand" to="/">⌨️ ScribeBench</RouterLink>
         <nav class="nav">
           <RouterLink to="/" exact-active-class="active">练习</RouterLink>
           <RouterLink to="/banks" active-class="active">题库</RouterLink>

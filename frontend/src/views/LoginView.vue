@@ -29,7 +29,7 @@ async function submit() {
 
 <template>
   <div class="auth-wrap">
-    <h1 class="auth-title">录入竞技场</h1>
+    <h1 class="auth-title">ScribeBench</h1>
     <p class="auth-subtitle">登录后开始业务录入练习、比赛与题库管理</p>
     <div class="card">
       <form @submit.prevent="submit">

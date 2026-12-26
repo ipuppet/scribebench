@@ -26,7 +26,7 @@ def _require_test_database_url():
     if not TEST_DATABASE_URL:
         raise RuntimeError(
             "测试需要 PostgreSQL：请设置 TEST_DATABASE_URL，例如 "
-            "TEST_DATABASE_URL=postgresql+psycopg://entry_arena:密码@127.0.0.1:5432/entry_arena_test"
+            "TEST_DATABASE_URL=postgresql+psycopg://scribebench:密码@127.0.0.1:5432/scribebench_test"
         )
     return TEST_DATABASE_URL
 

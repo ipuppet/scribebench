@@ -37,7 +37,7 @@ def create_app(config_object=None) -> Flask:
     testing = bool(app.config.get("TESTING"))
     if testing and not explicit_redis_prefix:
         # Isolate each test app's limiter, locks and pub/sub channels.
-        app.config["REDIS_KEY_PREFIX"] = f"entry-arena-test-{uuid4().hex}"
+        app.config["REDIS_KEY_PREFIX"] = f"scribebench-test-{uuid4().hex}"
 
     # Fixed framework defaults that are not deployment settings.  setdefault
     # keeps explicit overrides (for example in tests) working.
@@ -60,7 +60,7 @@ def create_app(config_object=None) -> Flask:
     app.config["REDIS_URL"] = validate_redis_url(
         app.config.get("REDIS_URL"), testing=testing
     )
-    prefix = str(app.config.get("REDIS_KEY_PREFIX") or "entry-arena").strip().strip(":")
+    prefix = str(app.config.get("REDIS_KEY_PREFIX") or "scribebench").strip().strip(":")
     if not prefix:
         raise RuntimeError("REDIS_KEY_PREFIX must not be empty")
     app.config["REDIS_KEY_PREFIX"] = prefix

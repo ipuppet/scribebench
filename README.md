@@ -1,4 +1,4 @@
-# 录入竞技场（entry-arena）
+# ScribeBench（scribebench）
 
 业务录入练习与竞赛系统：Flask 后端 + Vue 3 前端 + PostgreSQL + Redis，前后端独立部署。支持自定义列题库、管理员审核、按列练习、练习历史、比赛模式（WebSocket 实时排行榜）与个人统计。
 
@@ -70,7 +70,7 @@ docker compose up -d --build
 ```
 
 - 默认前端端口为 **8080**（只将前端端口映射到宿主机），不占用 80；修改根目录 `.env` 的 `FRONTEND_PORT` 即可换端口。默认监听 `0.0.0.0`，只允许本机访问可设 `FRONTEND_BIND=127.0.0.1`。后端 8000 只在 Compose 内部网络暴露。
-- Compose 会同时启动 PostgreSQL 17 服务（数据卷 `entry-arena-postgres-data`）与 Redis 7 服务（数据卷 `entry-arena-redis-data`，用于限流、分布式锁、WebSocket 广播与比赛调度）；`SECRET_KEY` 必须通过根目录 `.env` 提供，首次启动会自动执行数据库迁移。若数据库中没有管理员，会按 `ADMIN_USERNAME`（默认 `admin`）创建管理员：在首次启动前于根目录 `.env` 设置 `ADMIN_PASSWORD` 即可使用指定初始密码；未设置时会随机生成并打印到后端容器日志：
+- Compose 会同时启动 PostgreSQL 17 服务（数据卷 `scribebench-postgres-data`）与 Redis 7 服务（数据卷 `scribebench-redis-data`，用于限流、分布式锁、WebSocket 广播与比赛调度）；`SECRET_KEY` 必须通过根目录 `.env` 提供，首次启动会自动执行数据库迁移。若数据库中没有管理员，会按 `ADMIN_USERNAME`（默认 `admin`）创建管理员：在首次启动前于根目录 `.env` 设置 `ADMIN_PASSWORD` 即可使用指定初始密码；未设置时会随机生成并打印到后端容器日志：
 
   ```bash
   docker compose logs backend | grep "Generated administrator initial password"
@@ -78,7 +78,7 @@ docker compose up -d --build
 
   管理员创建后，再修改 `ADMIN_PASSWORD` 不会重置已有账号密码；请登录后在「个人中心」的「修改密码」中修改初始密码。
 - 需要内置示例题库时，在首次启动前设置 `SEED_DEMO=true`（默认关闭）。
-- 全部业务数据保存在 PostgreSQL 数据卷 `entry-arena-postgres-data`，Redis 运行状态保存在 `entry-arena-redis-data`（开启 AOF 且 `maxmemory-policy noeviction`，避免限流计数、连接租约或锁被淘汰）。`docker compose down` 不会删除数据；`docker compose down -v` 会清空业务数据库与 Redis。`SECRET_KEY` 只由根目录 `.env` 管理，不存放在任何数据卷中；请将 `.env` 与数据卷一起备份并妥善保管，修改 `SECRET_KEY` 会使现有登录会话全部失效。PostgreSQL 默认只映射到宿主机 `127.0.0.1:${POSTGRES_PORT:-5432}`，Redis 默认只映射到宿主机 `127.0.0.1:${REDIS_PORT:-6379}`（均仅用于本机排障，生产请保持仅内网可达并配置认证/防火墙）；默认密码仅用于内网，生产环境务必在首次启动前修改根目录 `.env` 中 `DATABASE_URL` 的密码（Compose 的 postgres 容器会从 URL 解析并初始化库名、用户、密码；密码请只使用字母、数字、短横线等 URL 安全字符，避免 `@ : / # % ? & $` 和空格）。
+- 全部业务数据保存在 PostgreSQL 数据卷 `scribebench-postgres-data`，Redis 运行状态保存在 `scribebench-redis-data`（开启 AOF 且 `maxmemory-policy noeviction`，避免限流计数、连接租约或锁被淘汰）。`docker compose down` 不会删除数据；`docker compose down -v` 会清空业务数据库与 Redis。`SECRET_KEY` 只由根目录 `.env` 管理，不存放在任何数据卷中；请将 `.env` 与数据卷一起备份并妥善保管，修改 `SECRET_KEY` 会使现有登录会话全部失效。PostgreSQL 默认只映射到宿主机 `127.0.0.1:${POSTGRES_PORT:-5432}`，Redis 默认只映射到宿主机 `127.0.0.1:${REDIS_PORT:-6379}`（均仅用于本机排障，生产请保持仅内网可达并配置认证/防火墙）；默认密码仅用于内网，生产环境务必在首次启动前修改根目录 `.env` 中 `DATABASE_URL` 的密码（Compose 的 postgres 容器会从 URL 解析并初始化库名、用户、密码；密码请只使用字母、数字、短横线等 URL 安全字符，避免 `@ : / # % ? & $` 和空格）。
 - 前端 Nginx 提供 SPA 静态文件与 history 路由回退，并将 `/api/`（含 WebSocket `Upgrade`）同源代理到后端的 `backend:8000`，因此浏览器无需配置跨域来源。Compose 已设置 `TRUSTED_PROXY_HOPS=1`。
 - 更新代码：`docker compose up -d --build`；查看状态/日志：`docker compose ps`、`docker compose logs -f backend`。
 - Compose 自身提供 HTTP。对公网部署时建议在外层再放 HTTPS 反向代理，并设置 `SESSION_COOKIE_SECURE=true`、`FRONTEND_ORIGINS=https://你的域名`。
@@ -137,9 +137,9 @@ VITE_API_BASE_URL=https://api.example.com/api npm run build
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `SECRET_KEY` | 无默认值（启动校验） | 必须配置至少 32 位高随机性字符串；缺失或占位值启动即失败，轮换后旧会话全部失效 |
-| `DATABASE_URL` | 手动部署必填；Compose 默认 `postgresql+psycopg://entry_arena:entry-arena-change-me@postgres:5432/entry_arena` | PostgreSQL 连接串，必须以 `postgresql+psycopg://` 开头，如 `postgresql+psycopg://entry_arena:密码@127.0.0.1:5432/entry_arena`。Compose 与手动部署统一使用该变量（Compose 中主机名为 `postgres`） |
+| `DATABASE_URL` | 手动部署必填；Compose 默认 `postgresql+psycopg://scribebench:scribebench-change-me@postgres:5432/scribebench` | PostgreSQL 连接串，必须以 `postgresql+psycopg://` 开头，如 `postgresql+psycopg://scribebench:密码@127.0.0.1:5432/scribebench`。Compose 与手动部署统一使用该变量（Compose 中主机名为 `postgres`） |
 | `REDIS_URL` | 手动部署必填；Compose 默认 `redis://redis:6379/0` | Redis 连接串，支持 `redis://`、`rediss://` 或 `unix://`；限流、分布式锁、WebSocket 广播/连接计数与调度器共用此 Redis |
-| `REDIS_KEY_PREFIX` | `entry-arena` | 所有 Redis key 的命名空间；共享同一 Redis 的多套环境必须设为不同前缀 |
+| `REDIS_KEY_PREFIX` | `scribebench` | 所有 Redis key 的命名空间；共享同一 Redis 的多套环境必须设为不同前缀 |
 | `REDIS_MAX_CONNECTIONS` | `128` | 每个进程的 Redis 连接池上限（含限流、锁、pub/sub 与调度器） |
 | `REDIS_LOCK_TTL_SECONDS` / `REDIS_LOCK_WAIT_SECONDS` | `120` / `30` | 分布式锁租约时长（worker 崩溃后由 TTL 自动释放） / 业务请求等待锁的最长时间（秒）；等待超时返回 503 |
 | `FLASK_DEBUG` | `0` | 开发调试开关，生产保持 `0` |
@@ -159,11 +159,11 @@ VITE_API_BASE_URL=https://api.example.com/api npm run build
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgresql+psycopg://entry_arena:entry-arena-change-me@postgres:5432/entry_arena` | 数据库连接串，同时也是 postgres 容器首次初始化的来源（自动解析出库名、用户、密码）；主机名保持 `postgres`，密码只使用字母、数字、短横线等 URL 安全字符（避免 `@ : / # % ? &` 和空格） |
+| `DATABASE_URL` | `postgresql+psycopg://scribebench:scribebench-change-me@postgres:5432/scribebench` | 数据库连接串，同时也是 postgres 容器首次初始化的来源（自动解析出库名、用户、密码）；主机名保持 `postgres`，密码只使用字母、数字、短横线等 URL 安全字符（避免 `@ : / # % ? &` 和空格） |
 | `POSTGRES_PORT` | `5432` | PostgreSQL 映射到宿主机 `127.0.0.1` 的端口（仅本地排障，可选） |
 | `REDIS_URL` | `redis://redis:6379/0` | Redis 连接串（Compose 服务名 `redis`）；手动部署改为 `redis://127.0.0.1:6379/0` 等 |
 | `REDIS_PORT` | `6379` | Redis 映射到宿主机 `127.0.0.1` 的端口（仅本地排障，可选） |
-| `REDIS_KEY_PREFIX` | `entry-arena` | Redis key 命名空间（限流、锁、WebSocket 计数与 pub/sub 频道） |
+| `REDIS_KEY_PREFIX` | `scribebench` | Redis key 命名空间（限流、锁、WebSocket 计数与 pub/sub 频道） |
 | `REDIS_MAX_CONNECTIONS` | `128` | 每个后端进程的 Redis 连接池上限 |
 | `FRONTEND_PORT` | `8080` | 浏览器访问端口，映射到前端容器 Nginx 的 80 |
 | `FRONTEND_BIND` | `0.0.0.0` | 宿主机监听地址；仅本机可设为 `127.0.0.1` |
@@ -195,7 +195,7 @@ Compose 与手动部署使用同一种 `DATABASE_URL` 格式：Compose 在项目
 
 ```bash
 cd backend
-TEST_DATABASE_URL=postgresql+psycopg://entry_arena:密码@127.0.0.1:5432/entry_arena_test \
+TEST_DATABASE_URL=postgresql+psycopg://scribebench:密码@127.0.0.1:5432/scribebench_test \
 TEST_REDIS_URL=redis://127.0.0.1:6379/15 \
 uv run pytest -q
 
@@ -204,7 +204,7 @@ npm run lint          # ESLint 9 + eslint-plugin-vue：模板未定义绑定等�
 npm run build
 ```
 
-Compose 中的 PostgreSQL 默认只创建 `DATABASE_URL` 路径指定的库（默认 `entry_arena`）；跑测试前需先创建 `entry_arena_test`（如 `docker compose exec postgres createdb -U entry_arena entry_arena_test`，用户名按 `DATABASE_URL` 中的用户名调整）。Compose 的 Redis 默认无认证且只评估宿主机回环；测试与生产不要共用同一个 Redis 数据库。
+Compose 中的 PostgreSQL 默认只创建 `DATABASE_URL` 路径指定的库（默认 `scribebench`）；跑测试前需先创建 `scribebench_test`（如 `docker compose exec postgres createdb -U scribebench scribebench_test`，用户名按 `DATABASE_URL` 中的用户名调整）。Compose 的 Redis 默认无认证且只评估宿主机回环；测试与生产不要共用同一个 Redis 数据库。
 
 测试覆盖认证与限流、密码修改/重置及会话版本吊销、用户名大小写规范化、管理员审计日志与搜索、题库审核与按列练习、题库 PDF/Excel 导入（格式/大小/行列限制、临时文件清理、不落库、含 JS 的 PDF 不被执行、ZIP 炸弹与超时拒绝）、历史快照、退出后继续/练习取消/最近记录、任意与超长输入的安全判定、错误提示偏好与比赛覆盖、比赛邀请码/阈值/排行榜、服务端计时、限时比赛倒计时/宽限提交/到点强制提交、配额与竞态回归、计分纯函数及 CLI 初始化；另覆盖蓝图前缀、无 SPA 托管、CORS 凭证预检、Origin 方案校验、可信代理转发头、WebSocket 连接上限/吊销与真实 WebSocket 推送/鉴权。
 

@@ -38,10 +38,10 @@ def _unavailable() -> ApiError:
 
 
 def _script(client, name: str, source: str):
-    cache = getattr(client, "_entry_arena_scripts", None)
+    cache = getattr(client, "_scribebench_scripts", None)
     if cache is None:
         cache = {}
-        setattr(client, "_entry_arena_scripts", cache)
+        setattr(client, "_scribebench_scripts", cache)
     script = cache.get(name)
     if script is None:
         script = client.register_script(source)

@@ -60,7 +60,7 @@ def redis_client(app=None) -> Redis:
 
 def redis_prefix(app=None) -> str:
     app = app or current_app._get_current_object()
-    return str(app.config.get("REDIS_KEY_PREFIX", "entry-arena")).strip(":") or "entry-arena"
+    return str(app.config.get("REDIS_KEY_PREFIX", "scribebench")).strip(":") or "scribebench"
 
 
 def redis_key(*parts, app=None) -> str:

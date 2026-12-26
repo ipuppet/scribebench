@@ -1,4 +1,4 @@
-name: entry-arena
+name: scribebench
 
 services:
   postgres:
@@ -7,11 +7,11 @@ services:
     # 官方 postgres 镜像需要 POSTGRES_USER/PASSWORD/DB 做首次初始化；
     # scripts/postgres-entrypoint.sh 从统一的 DATABASE_URL 解析并导出它们，
     # 避免用户维护两套配置。
-    entrypoint: ["/bin/sh", "/usr/local/bin/entry-arena-postgres-entrypoint.sh"]
+    entrypoint: ["/bin/sh", "/usr/local/bin/scribebench-postgres-entrypoint.sh"]
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://entry_arena:entry-arena-change-me@postgres:5432/entry_arena}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://scribebench:scribebench-change-me@postgres:5432/scribebench}
     volumes:
-      - ./scripts/postgres-entrypoint.sh:/usr/local/bin/entry-arena-postgres-entrypoint.sh:ro
+      - ./scripts/postgres-entrypoint.sh:/usr/local/bin/scribebench-postgres-entrypoint.sh:ro
       - postgres_data:/var/lib/postgresql/data
     # 仅绑定宿主机回环地址，方便本地排障；
     # 不需要宿主机访问时可删除 ports 段。
@@ -63,9 +63,9 @@ services:
         condition: service_healthy
     environment:
       FLASK_APP: wsgi
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://entry_arena:entry-arena-change-me@postgres:5432/entry_arena}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://scribebench:scribebench-change-me@postgres:5432/scribebench}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:-entry-arena}
+      REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:-scribebench}
       REDIS_MAX_CONNECTIONS: ${REDIS_MAX_CONNECTIONS:-128}
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in the root .env file}
       TRUSTED_PROXY_HOPS: "1"
@@ -118,6 +118,6 @@ services:
 
 volumes:
   postgres_data:
-    name: entry-arena-postgres-data
+    name: scribebench-postgres-data
   redis_data:
-    name: entry-arena-redis-data
+    name: scribebench-redis-data

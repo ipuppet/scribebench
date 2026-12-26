@@ -3,7 +3,7 @@ import api from '../api/client'
 import { notify } from '../notify'
 import { countCharacters } from '../utils/format'
 
-const STORAGE_PREFIX = 'entry-arena.practice.'
+const STORAGE_PREFIX = 'scribebench.practice.'
 const CACHE_VERSION = 3
 const SYNC_TIMEOUT_MS = 8000
 

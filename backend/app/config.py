@@ -54,7 +54,7 @@ def validate_database_url(value) -> str:
     if not isinstance(value, str) or not value.strip():
         raise RuntimeError(
             "DATABASE_URL is not configured: set a PostgreSQL connection URL, for "
-            "example postgresql+psycopg://entry_arena:password@127.0.0.1:5432/entry_arena"
+            "example postgresql+psycopg://scribebench:password@127.0.0.1:5432/scribebench"
         )
     url = value.strip()
     if not url.startswith("postgresql+psycopg://"):
@@ -100,7 +100,7 @@ class Config:
     # Shared Redis is required for rate limits, distributed locks, WebSocket
     # pub/sub and the multi-worker deadline scheduler.
     REDIS_URL = os.environ.get("REDIS_URL")
-    REDIS_KEY_PREFIX = os.environ.get("REDIS_KEY_PREFIX", "entry-arena")
+    REDIS_KEY_PREFIX = os.environ.get("REDIS_KEY_PREFIX", "scribebench")
     REDIS_MAX_CONNECTIONS = _env_int("REDIS_MAX_CONNECTIONS", 128)
     # Distributed lock lease and how long a request waits for a busy lock.
     REDIS_LOCK_TTL_SECONDS = _env_int("REDIS_LOCK_TTL_SECONDS", 120)
